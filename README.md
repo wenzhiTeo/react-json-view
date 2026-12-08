@@ -1,33 +1,53 @@
+<div align="center">
 
-<h1>Fork of react-json-view</h1>
-with custom modifications and additional features
+# react-json-view-custom
 
-## Changes in this fork
-- Added `onToggleCollapsed` prop to control collapse behavior
+**Customized fork of [`@microlink/react-json-view`](https://github.com/microlinkhq/react-json-view)** adding programmatic `onToggleCollapsed` interception for custom expand/collapse control.
+
+[![npm](https://img.shields.io/npm/v/react-json-view-custom?style=flat-square&color=2563eb)](https://www.npmjs.com/package/react-json-view-custom)
+[![License](https://img.shields.io/github/license/wenzhiTeo/react-json-view?style=flat-square)](LICENSE)
+[![Used In](https://img.shields.io/badge/Used%20In-dev--pocket--tools-15803d?style=flat-square)](https://github.com/wenzhiTeo/dev-pocket-tools)
+
+</div>
+
+---
+
+## What Changed in This Fork
+
+- **Added `onToggleCollapsed` callback prop** (`src/js/components/DataTypes/Object.js`): intercepts clicks on object/array expand-collapse toggles before internal state updates.
+  - **Signature**: `onToggleCollapsed?: (nodeProps: object) => boolean`
+  - **Behavior**: Return `true` to run the default expand/collapse toggle; return `false` (or anything other than `true`) to cancel the default toggle and handle the interaction yourself (for example, synchronizing state externally or selecting nested keys as used in [`dev-pocket-tools`](https://github.com/wenzhiTeo/dev-pocket-tools)).
+- **React inline style fix**: uses camelCase `wordBreak: 'break-all'` in `String.js` to avoid React console warnings.
 
 ### Installation
 
-```shell
-npm i react-json-view-custom --save
+```bash
+npm install react-json-view-custom
+```
+
+### Example: Intercepting Collapse with `onToggleCollapsed`
+
+```jsx
+import ReactJsonView from 'react-json-view-custom'
+
+<ReactJsonView
+  src={{ user: { name: 'Alice', roles: ['admin', 'editor'] } }}
+  onToggleCollapsed={(nodeProps) => {
+    console.log('Clicked node namespace:', nodeProps.namespace)
+    // Return true to perform the default expand/collapse toggle,
+    // or false to handle it programmatically yourself.
+    return true
+  }}
+/>
 ```
 
 ---
 
-<h1 align="center">
-  <a href="https://react-json-view.microlink.io/">
-  <img src="https://raw.githubusercontent.com/microlinkhq/react-json-view/master/docs/assets/rjv-icon-alt.png" alt="react-json-view" width="200"></a>
-  <br>
-  react-json-view
-  <br>
-  <a href="https://www.npmjs.com/package/@microlink/react-json-view"><img src="https://img.shields.io/npm/v/%40microlink%2Freact-json-view.svg" alt="npm version"></a>
-  <a href="https://github.com/microlinkhq/react-json-view/blob/master/LICENSE"><img src="https://img.shields.io/npm/l/%40microlink%2Freact-json-view.svg" alt="npm license"></a>
-  <a href="https://github.com/microlinkhq/react-json-view/actions/workflows/main.yml?query=branch%3Amaster"><img src="https://github.com/microlinkhq/react-json-view/workflows/test/badge.svg" alt="Build Status"></a>
-  <br>
-</h1>
+## Upstream Documentation (`react-json-view`)
 
-**react-json-view** (rjv) is a React component for displaying and editing javascript **arrays** and **JSON objects**.
+**react-json-view** (rjv) is a React component for displaying and editing JavaScript **arrays** and **JSON objects**.
 
-![](https://raw.githubusercontent.com/microlinkhq/react-json-view/docs/docs/assets/banner.png)
+![react-json-view preview](docs/assets/banner.png)
 
 ### Highlights
 
@@ -47,7 +67,7 @@ npm i react-json-view-custom --save
 ### Usage
 
 ```js
-import ReactJsonView from '@microlink/react-json-view'
+import ReactJsonView from 'react-json-view-custom'
 
 <ReactJsonView
   src={{
@@ -82,6 +102,7 @@ import ReactJsonView from '@microlink/react-json-view'
 | `collapsed`                  | `boolean` or `integer`                           | `false`                  | When set to `true`, all nodes will be collapsed by default. Use an integer value to collapse at a particular depth.                                                                                                                                                       |
 | `collapseStringsAfterLength` | `integer`                                        | `false`                  | When an integer value is assigned, strings will be cut off at that length. Collapsed strings are followed by an ellipsis. String content can be expanded and collapsed by clicking on the string value.                                                                   |
 | `shouldCollapse`             | `(field)=>{}`                                    | `false`                  | Callback function to provide control over what objects and arrays should be collapsed by default. An object is passed to the callback containing `name`, `src`, `type` ("array" or "object") and `namespace`.                                                             |
+| `onToggleCollapsed`          | `(nodeProps) => boolean`                         | `null`                   | **[Fork addition]** Intercepts node expand/collapse clicks. Return `true` to proceed with the default toggle; return `false` (or omit return) to suppress default toggling and run custom behavior. |
 | `groupArraysAfterLength`     | `integer`                                        | 100                      | When an integer value is assigned, arrays will be displayed in groups by count of the value. Groups are displayed with bracket notation and can be expanded and collapsed by clicking on the brackets.                                                                    |
 | `enableClipboard`            | `boolean` or `(copy)=>{}`                        | `true`                   | When prop is not `false`, the user can copy objects and arrays to clipboard by clicking on the clipboard icon. Copy callbacks are supported.                                                                                                                              |
 | `displayObjectSize`          | `boolean`                                        | `true`                   | When set to `true`, objects and arrays are labeled with size.                                                                                                                                                                                                             |
